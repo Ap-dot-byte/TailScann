@@ -10,6 +10,7 @@ import Consejos from '@/components/Consejos.vue'
 import Galeria from '@/components/Galeria.vue'
 import PerfilMascota from '@/components/PerfilMascota.vue'
 import Articulos from '@/components/Articulos.vue'
+import MisMascotas from '@/components/MisMascotas.vue'
 
 const routes = [
   {
@@ -56,6 +57,11 @@ const routes = [
     path: '/articulos',
     name: 'Articulos',
     component: Articulos
+  },
+  {
+    path: '/mis-mascotas',
+    name: 'MisMascotas',
+    component: MisMascotas
   }
 ]
 

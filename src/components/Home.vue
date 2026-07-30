@@ -1,7 +1,10 @@
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { insforge } from '../lib/insforgeClient'
 
 const router = useRouter()
+const usuario = ref(null)
 
 const irAGenerarQR = () => {
   router.push('/generador-qr')
@@ -18,6 +21,24 @@ const irAGaleria = () => {
 const irArticulos = () => {
   router.push('/articulos')
 }
+const irAMisMascotas = () => {
+  router.push('/mis-mascotas')
+}
+
+const inicialAvatar = (usuario) => {
+  const nombre = usuario?.profile?.name || usuario?.email || ''
+  return nombre.charAt(0).toUpperCase() || '🐾'
+}
+
+const cerrarSesion = async () => {
+  await insforge.auth.signOut()
+  router.push('/')
+}
+
+onMounted(async () => {
+  const { data } = await insforge.auth.getCurrentUser()
+  usuario.value = data?.user || null
+})
 </script>
 
 <template>
@@ -57,6 +78,19 @@ const irArticulos = () => {
       <a href="#" @click.prevent="irAConsejos">Cuidados</a>
       <a href="#" @click.prevent="irAGaleria">Galería</a>
     </nav>
+    <div class="header-right">
+      <button
+        class="user-avatar"
+        title="Mis mascotas registradas"
+        @click="irAMisMascotas"
+      >
+        <img v-if="usuario?.profile?.avatar_url" :src="usuario.profile.avatar_url" alt="Foto de perfil" />
+        <span v-else class="user-avatar-fallback">{{ inicialAvatar(usuario) }}</span>
+      </button>
+      <button class="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión" @click="cerrarSesion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
   </header>
  
   <div class="hero-layout">
@@ -516,7 +550,67 @@ const irArticulos = () => {
     padding-bottom:6px;
   }
   nav a:hover{ opacity:1; }
- 
+
+  .header-right{
+    display:flex;
+    align-items:center;
+  }
+  .user-avatar{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.7);
+    padding:0;
+    overflow:hidden;
+    cursor:pointer;
+    background:linear-gradient(135deg, var(--navy), var(--blue));
+    box-shadow:0 6px 16px rgba(30,58,138,.25);
+    transition:transform .15s ease, box-shadow .15s ease;
+    flex-shrink:0;
+  }
+  .user-avatar:hover{
+    transform:translateY(-2px) scale(1.04);
+    box-shadow:0 10px 22px rgba(30,58,138,.32);
+  }
+  .user-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .user-avatar-fallback{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-weight:800;
+    font-size:16px;
+  }
+  .logout-btn{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.7);
+    background:rgba(255,255,255,.9);
+    color:var(--navy);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    box-shadow:0 4px 12px rgba(30,58,138,.15);
+  }
+  .logout-btn svg{ width:18px; height:18px; }
+  .logout-btn:hover{
+    transform:translateY(-2px);
+    background:#fff;
+    color:var(--orange-deep);
+    box-shadow:0 8px 18px rgba(0,0,0,.15);
+  }
+
   /* ===== Hero card ===== */
   .hero-layout{
     position:relative;
